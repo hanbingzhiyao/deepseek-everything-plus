@@ -1,0 +1,11 @@
+# 打包产物
+dist/
+node_modules/
+
+# 二进制不入库（GitHub 上不放 exe；npm 包与 Release 附件才带它）
+# 插件首次运行会自动从 voidtools 下载 es.exe 并做 SHA256 校验
+bin/es.exe
+
+# 本地探针/临时文件
+*.log
+.DS_Store

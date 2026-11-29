@@ -1,0 +1,12 @@
+# DSH Everything 文件搜索 — bundle 插入声明
+# 安装：DSH 插件市场直接安装，或 plugin_manager action=install_bundle target=<本目录绝对路径>
+- insert:
+    - id: dsh-everything-plus
+      name: dsh-everything-plus
+      config: {}
+      # 可选配置（写在这里会覆盖默认值）：
+      #   esPath: 'C:\Program Files\Everything\es.exe'   # 自定义 es.exe，最高优先级
+      #   defaultLimit: 40         # 单条搜索默认返回条数，1-500
+      #   timeoutMs: 20000         # 单次查询超时（毫秒），1000-600000
+      #   cacheDir: ''             # 自动下载的 es.exe 存放目录，留空 = %LOCALAPPDATA%\dsh-everything
+      #   autoDownload: true       # 找不到 es.exe 时是否自动从 voidtools 下载并校验 SHA256

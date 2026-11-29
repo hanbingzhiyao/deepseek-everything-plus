@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "Everything 文件搜索",
+    "description": "把 Everything 的本地索引变成 agent 的毫秒级全盘搜索：一次调用并行查多种写法、按大小/时间/类型过滤、先统计命中数再取结果、只回传需要的字段。只读本机文件名索引，不改动 Everything 的任何设置；首次缺少 es.exe 时会从 voidtools 官方下载一次（校验 SHA256）后缓存在 %LOCALAPPDATA%\\dsh-everything。关闭后搜索退回逐层遍历目录，慢几个数量级。",
+    "detail": "docs/DETAIL.md"
+  },
+  "tools": {
+    "search": "Everything 搜索",
+    "count": "命中数量统计",
+    "status": "运行状态自检",
+    "reveal": "在资源管理器中定位"
+  }
+}
