@@ -34,7 +34,7 @@ const FILES = [
   'scripts/test-multi.mjs',
   'scripts/test-multiterm.mjs',
   'scripts/test-config.mjs',
-  'scripts/check-artwork.mjs',
+  'ci/release.yml',
   'scripts/measure-tokens.mjs',
   'scripts/publish.mjs',
 ]

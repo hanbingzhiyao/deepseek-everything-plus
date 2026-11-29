@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # es.exe 不在仓库里，打包前从 voidtools 拉取并校验
+      - name: Fetch es.exe (ES 1.1.1.40 x86)
+        shell: pwsh
+        run: |
+          $url = 'https://www.voidtools.com/ES-1.1.1.40.x86.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'es.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'es') -Force
+          New-Item -ItemType Directory -Force -Path 'bin' | Out-Null
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'es\es.exe') 'bin\es.exe'
+          $hash = (Get-FileHash 'bin\es.exe' -Algorithm SHA256).Hash
+          Write-Host "es.exe SHA256 = $hash"
+          if ($hash -ne '871B0F2E9E612219B9CCEB3EAFA3D894A0E64E27998747DFD6F9589639DC66F5') {
+            throw "es.exe 校验失败：$hash"
+          }
+
+      - name: Verify runtime (no network to Everything needed for syntax check)
+        shell: pwsh
+        run: node --check index.js
+
+      - name: Pack
+        shell: pwsh
+        run: npm pack --pack-destination dist
+
+      - name: Publish to GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tgz = (Get-ChildItem dist\*.tgz | Select-Object -First 1).FullName
+          gh release create $env:GITHUB_REF_NAME $tgz `
+            --title "$env:GITHUB_REF_NAME" `
+            --notes "Everything 文件搜索插件 $env:GITHUB_REF_NAME`n`n安装：`n``````n$ dsh plugin install $tgz`n``````"
+
+      # npm 发布默认关闭：确认 npm 侧 2FA/令牌可用后，把下面的 if 去掉并配置 NPM_TOKEN
+      - name: Publish to npm (manual enable)
+        if: ${{ false }}
+        shell: pwsh
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish
