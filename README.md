@@ -25,7 +25,10 @@
 ## 安装
 
 - 插件市场里搜 `dsh-everything-plus` 安装。
+- 或从 GitHub 装（仓库 [hanbingzhiyao/deepseek-everything-plus](https://github.com/hanbingzhiyao/deepseek-everything-plus)，`npm install github:hanbingzhiyao/deepseek-everything-plus` 已验证可用；仓库里不含 `bin/es.exe`，首次搜索会自动下载）。
 - 或本地目录安装：`plugin_manager` 的 `install_bundle`，target 指向本包目录。
+
+> 仓库里的 `ci/release.yml` 是给 GitHub Actions 用的发布流水线示例：真正启用需要把它移动回 `.github/workflows/release.yml`，且推送账号要带 `workflow` scope（OAuth App 默认没有，直接推会 404）。
 
 装完用 `everything_status` 自检：
 

@@ -1,5 +1,4 @@
-// 用 Git Data API 一次性提交整个插件目录（单 commit，支持二进制）
-// 用法：node scripts/publish.mjs <tokenFile> [--dry]
+// 鐢?Git Data API 涓€娆℃€ф彁浜ゆ暣涓彃浠剁洰褰曪紙鍗?commit锛屾敮鎸佷簩杩涘埗锛?// 鐢ㄦ硶锛歯ode scripts/publish.mjs <tokenFile> [--dry]
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -10,7 +9,7 @@ const ROOT = path.resolve(import.meta.dirname, '..')
 
 const tokenFile = process.argv[2] || process.env.GITHUB_TOKEN_FILE
 if (!tokenFile) {
-  console.error('缺少 token 文件路径')
+  console.error('缂哄皯 token 鏂囦欢璺緞')
   process.exit(2)
 }
 const token = (await readFile(tokenFile, 'utf8')).trim()
@@ -35,6 +34,7 @@ const FILES = [
   'scripts/test-multiterm.mjs',
   'scripts/test-config.mjs',
   'scripts/check-artwork.mjs',
+  'scripts/test-autodownload.mjs',
   'ci/release.yml',
   'scripts/measure-tokens.mjs',
   'scripts/publish.mjs',
