@@ -1,4 +1,4 @@
-// 鐢?Git Data API 涓€娆℃€ф彁浜ゆ暣涓彃浠剁洰褰曪紙鍗?commit锛屾敮鎸佷簩杩涘埗锛?// 鐢ㄦ硶锛歯ode scripts/publish.mjs <tokenFile> [--dry]
+// 閻?Git Data API 娑撯偓濞嗏剝鈧勫絹娴溿倖鏆ｆ稉顏呭絻娴犲墎娲拌ぐ鏇礄閸?commit閿涘本鏁幐浣风癌鏉╂稑鍩楅敍?// 閻劍纭堕敍姝痮de scripts/publish.mjs <tokenFile> [--dry]
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -9,7 +9,7 @@ const ROOT = path.resolve(import.meta.dirname, '..')
 
 const tokenFile = process.argv[2] || process.env.GITHUB_TOKEN_FILE
 if (!tokenFile) {
-  console.error('缂哄皯 token 鏂囦欢璺緞')
+  console.error('缂傚搫鐨?token 閺傚洣娆㈢捄顖氱窞')
   process.exit(2)
 }
 const token = (await readFile(tokenFile, 'utf8')).trim()
@@ -25,6 +25,7 @@ const FILES = [
   'THIRD-PARTY-NOTICES.md',
   '.gitignore',
   'icon.svg',
+  'assets/icon-180.png',
   'docs/DETAIL.md',
   'docs/preview.svg',
   'locale/zh.json',
