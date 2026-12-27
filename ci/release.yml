@@ -40,14 +40,18 @@ jobs:
 
       - name: Pack
         shell: pwsh
-        run: npm pack --pack-destination dist
+        run: |
+          npm pack
+          $tgz = (Get-ChildItem *.tgz | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Move-Item -Force $tgz 'dist\dsh-everything-plus.tgz'
 
       - name: Publish to GitHub Releases
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tgz = (Get-ChildItem dist\*.tgz | Select-Object -First 1).FullName
+          $tgz = 'dist\dsh-everything-plus.tgz'
           gh release create $env:GITHUB_REF_NAME $tgz `
             --title "$env:GITHUB_REF_NAME" `
             --notes "Everything 文件搜索插件 $env:GITHUB_REF_NAME`n`n安装：`n``````n$ dsh plugin install $tgz`n``````"

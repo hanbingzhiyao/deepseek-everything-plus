@@ -1,6 +1,6 @@
 {
   "name": "dsh-everything-plus",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "type": "module",
   "description": "Everything-backed instant file search for agents: whole-disk queries in milliseconds, batched multi-pattern search, count-first sizing, field trimming.",
   "keywords": [
@@ -19,7 +19,7 @@
     "win32"
   ],
   "engines": {
-    "dsh": ">=0.1.7-rc.2"
+    "dsh": "^0.3.0-rc.2"
   },
   "exports": {
     ".": "./index.js",
@@ -32,7 +32,8 @@
     "cordis.patch.yml",
     "bin/es.exe",
     "locale/*.json",
-    "docs",
+    "docs/DETAIL.md",
+    "docs/preview.svg",
     "icon.svg",
     "README.md",
     "LICENSE",

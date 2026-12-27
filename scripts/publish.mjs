@@ -1,4 +1,6 @@
-// 閻?Git Data API 娑撯偓濞嗏剝鈧勫絹娴溿倖鏆ｆ稉顏呭絻娴犲墎娲拌ぐ鏇礄閸?commit閿涘本鏁幐浣风癌鏉╂稑鍩楅敍?// 閻劍纭堕敍姝痮de scripts/publish.mjs <tokenFile> [--dry]
+// 用 GitHub Git Data API 把本地文件推成一个 commit（只追加一个 commit，不改历史）。
+// 用法：node scripts/publish.mjs [tokenFile] [--dry]
+// token 也可以用环境变量 GITHUB_TOKEN_FILE 或 GITHUB_TOKEN 提供。
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -7,14 +9,17 @@ const REPO = 'deepseek-everything-plus'
 const BRANCH = 'main'
 const ROOT = path.resolve(import.meta.dirname, '..')
 
-const tokenFile = process.argv[2] || process.env.GITHUB_TOKEN_FILE
-if (!tokenFile) {
-  console.error('缂傚搫鐨?token 閺傚洣娆㈢捄顖氱窞')
+const DRY = process.argv.includes('--dry')
+const tokenFile = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : process.env.GITHUB_TOKEN_FILE
+const token = (tokenFile ? await readFile(tokenFile, 'utf8') : (process.env.GITHUB_TOKEN || '')).trim()
+if (!token && !DRY) {
+  console.error('缺少 token：传 tokenFile 参数，或设置 GITHUB_TOKEN_FILE / GITHUB_TOKEN')
   process.exit(2)
 }
-const token = (await readFile(tokenFile, 'utf8')).trim()
-const API = `https://api.github.com/repos/${OWNER}/${REPO}`
 
+const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'))
+
+// 要推送的文件（docs/PROJECT.md 是内部记录，不推；bin/es.exe 由 .gitignore 排除，随 npm 包/Release 资产分发）
 const FILES = [
   'README.md',
   'package.json',
@@ -36,11 +41,35 @@ const FILES = [
   'scripts/test-config.mjs',
   'scripts/check-artwork.mjs',
   'scripts/test-autodownload.mjs',
-  'ci/release.yml',
+  'scripts/test-contract.mjs',
+  'scripts/release.mjs',
+  'scripts/submit-awesome.mjs',
   'scripts/measure-tokens.mjs',
   'scripts/publish.mjs',
+  'ci/release.yml',
 ]
 
+async function loadFiles() {
+  const out = []
+  for (const rel of FILES) {
+    const abs = path.join(ROOT, rel)
+    try {
+      const st = await stat(abs)
+      out.push({ rel, abs, size: st.size })
+    } catch {
+      console.log(`missing ${rel}`)
+    }
+  }
+  return out
+}
+
+if (DRY) {
+  for (const f of await loadFiles()) console.log(`${String(f.size).padStart(7)} ${f.rel}`)
+  console.log(`dry run: ${FILES.length} files, version ${pkg.version}`)
+  process.exit(0)
+}
+
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`
 const headers = {
   authorization: `Bearer ${token}`,
   accept: 'application/vnd.github+json',
@@ -68,17 +97,16 @@ const parentCommit = await api(`${API}/git/commits/${parent}`)
 const baseTree = parentCommit.tree.sha
 console.log(`base ${parent.slice(0, 8)} tree=${baseTree.slice(0, 8)}`)
 
+const files = await loadFiles()
 const tree = []
-for (const rel of FILES) {
-  const abs = path.join(ROOT, rel)
-  try { await stat(abs) } catch { console.log(`missing ${rel}`); continue }
-  const bytes = await readFile(abs)
+for (const f of files) {
+  const bytes = await readFile(f.abs)
   const blob = await api(`${API}/git/blobs`, {
     method: 'POST',
     body: JSON.stringify({ content: bytes.toString('base64'), encoding: 'base64' }),
   })
-  tree.push({ path: rel, mode: '100644', type: 'blob', sha: blob.sha })
-  console.log(`blob ${rel} -> ${blob.sha.slice(0, 8)} ${bytes.length}B`)
+  tree.push({ path: f.rel, mode: '100644', type: 'blob', sha: blob.sha })
+  console.log(`blob ${f.rel} -> ${blob.sha.slice(0, 8)} ${bytes.length}B`)
 }
 
 const newTree = await api(`${API}/git/trees`, {
@@ -88,13 +116,14 @@ const newTree = await api(`${API}/git/trees`, {
 console.log(`tree ${newTree.sha.slice(0, 8)} entries=${tree.length}`)
 
 const message = [
-  'feat: dsh-everything-plus 1.1.0',
+  `feat: dsh-everything-plus ${pkg.version}`,
   '',
-  '- batch search: queries[] runs up to 10 patterns in parallel',
-  '- field trimming via fields[] keeps responses small',
-  '- bundled es.exe 1.1.1.40 with SHA256-verified auto download',
-  '- configurable esPath / defaultLimit / timeoutMs / cacheDir / autoDownload',
-  '- icon, detail preview, MIT + ES licenses, docs and test scripts',
+  '- pagination via -viewport-offset/-viewport-count; exact total; offset capped at 10000',
+  '- quoted phrases and dash-leading terms fixed; unclosed quotes and /-terms error clearly',
+  '- content: search refused by default (contentSearch:true opt-in); count supports queries groups; >10 queries error',
+  '- per-apply isolated config; SHA-256 checked managed cache with atomic install; strict CSV parsing; reveal waits spawn',
+  '- align DSH 0.3 tool contract: exec.signal cancellation, isConcurrencySafe on read-only tools, engines ^0.3.0-rc.2',
+  '- narrow npm files (exclude internal project doc); release asset naming unified; add contract tests',
 ].join('\n')
 
 const commit = await api(`${API}/git/commits`, {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Everything file search",
-    "description": "Turns the local Everything index into millisecond whole-disk search for the agent: parallel multi-pattern queries, filters by size, date and extension, count-first sizing, and field trimming. Reads the local filename index only and never changes Everything settings; if es.exe is missing it is downloaded once from voidtools (SHA256 verified) into %LOCALAPPDATA%\\dsh-everything. Disabling it falls back to walking directories, which is orders of magnitude slower.",
+    "description": "Turns the local Everything index into millisecond whole-disk search for the agent: parallel multi-pattern queries, filters by size, date and extension, count-first sizing, and field trimming. Matches filenames, paths and metadata only by default (content: search syntax is refused unless contentSearch:true is passed) and never changes Everything settings; if es.exe is missing it is downloaded once from voidtools (SHA256 verified) into %LOCALAPPDATA%\\dsh-everything.",
     "detail": "docs/DETAIL.md"
   },
   "tools": {

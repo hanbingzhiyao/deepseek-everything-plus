@@ -19,6 +19,7 @@
 ## 前置要求
 
 - Windows（Everything 只有 Windows 版，索引的是 NTFS 卷）。
+- DSH `^0.3.0-rc.2`（`<0.4`）：工具契约按当前 DSH 工具文档对齐（调用取消会同时终止 `es.exe`；只读工具声明可并行）。0.4 的破坏性变更尚未适配。
 - 装好 [Everything](https://www.voidtools.com/downloads/) 并让它后台运行（首次运行会建索引）。
 - 命令行客户端 `es.exe`：包内自带官方 ES 1.1.1.40；若包被裁剪或想用别的版本，插件会自动从 voidtools 下载并按固定 SHA-256 校验，也可以用 `esPath` 指定已有文件。
 
@@ -51,16 +52,17 @@ everything_search { query: ".", path: "D:\\proj", kind: "folders", fields: ["pat
 | 参数 | 说明 |
 | --- | --- |
 | `query` | Everything 表达式：空格=AND，`ext:js`、`size:>1mb`、`datemodified:today`、`parent:D:\proj`、`!` 排除 |
-| `queries` | 一次并行查最多 10 种写法，一轮返回分组结果（省掉多次调用往返） |
+| `queries` | 一次并行查最多 10 种写法（超过报错），一轮返回分组结果（省掉多次调用往返）；传了就固定返回分组形状 |
 | `path` | 限定目录（等价 `-path`） |
 | `kind` | `all` / `files` / `folders` |
 | `maxResults` | 每组条数上限（默认 40，多组时每组 20，上限 500） |
 | `fields` | 只回传 `path` / `name` / `dir` / `size` / `modified`，裁剪省 token |
-| `offset` | 0 基翻页 |
+| `offset` | 0 基翻页（上限 10000）；命中超过一页会自动补总数，`countWhenTruncated: false` 可省掉这次统计 |
+| `contentSearch` | 默认 `false`：拒绝 `content:` 等正文检索语法；要搜正文显式传 `true`（可能显著变慢） |
 | `sort` / `descending` | 按 name / path / size / extension / 各类时间排序 |
 | `regex` / `matchPath` / `matchCase` / `wholeWord` | 匹配方式 |
 
-查询带空格不要紧：插件按空白拆成多个 argv（`es.exe` 收到单个含空格的参数会当成字面词，这是它的坑），引号短语保持整体。
+查询带空格不要紧：插件按空白拆成多个 argv；引号短语会保留空格并去掉引号后作为单个参数传递；未闭合的引号直接报错。以 `-` 开头的词会包成 `wfn:*词*` 做字面匹配（避免被 `es.exe` 当开关），以 `/` 开头的词直接报错并提示改法；`regex` 模式下以 `-` 或 `/` 开头的正则会自动包 `(?:…)`。`regex` 对整条查询 / `queries` 的所有组生效。
 
 ### everything_count
 
@@ -68,6 +70,7 @@ everything_search { query: ".", path: "D:\\proj", kind: "folders", fields: ["pat
 
 ```text
 everything_count { query: "ext:json", path: "D:\\proj", withSize: true }
+everything_count { queries: ["ext:json", "ext:ts", "name:README"], path: "D:\\proj" }
 → 290 条命中 · 合计 506 KB
 ```
 
@@ -96,7 +99,8 @@ es.exe 查找顺序：`esPath` → `DSH_EVERYTHING_ES` → 包内 `bin/es.exe` �
 
 ## 隐私与副作用
 
-- 只读本机 Everything 的文件名索引；查询不出网、不上传统计。
+- 只读本机 Everything 的索引（默认只匹配文件名/路径/元数据）；查询不出网、不上传统计。
+- 默认拒绝 `content:` 等正文检索语法；只有显式 `contentSearch: true` 时 Everything 才会读文件正文（本机读、可能显著变慢）。
 - 不改动 Everything 的配置、索引或服务，也不开 HTTP/ETP 端口。
 - 唯一会写的地方：缓存 `es.exe`（默认 `%LOCALAPPDATA%\dsh-everything`）、查询时在系统临时目录写一个 CSV（用完即删）。
 - 首次缺 es.exe 时会联网下载一次；关掉 `autoDownload` 就完全离线（需自备 es.exe）。
@@ -109,7 +113,7 @@ es.exe 查找顺序：`esPath` → `DSH_EVERYTHING_ES` → 包内 `bin/es.exe` �
 | `Everything IPC window not found` | Everything 没运行；启动它（托盘有图标）后重试 |
 | `没有找到 es.exe` | 开 `autoDownload`，或把 `esPath` 指到 es.exe |
 | 结果 0 条但文件确实在 | 检查是否被 Everything 的排除规则过滤；用 `everything_status` 看索引卷有没有覆盖那个盘 |
-| 想搜文件内容 | Everything 只索引文件名；内容搜索用 `grep` 工具或其他方案 |
+| 想搜文件内容 | 传 `contentSearch: true` 并写 `content:关键词`（Everything 读正文，慢）；日常内容搜索优先用 `grep` 工具 |
 
 ## 许可
 

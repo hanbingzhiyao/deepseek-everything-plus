@@ -28,7 +28,8 @@ const cases = [
   { label: '两词 AND', query: 'artbook_vol2-p214 !ext:txt', direct: ['artbook_vol2-p214', '!ext:txt'] },
   { label: 'ext: 过滤', query: 'artbook_vol2-p214 ext:jpg', direct: ['artbook_vol2-p214', 'ext:jpg'] },
   { label: 'path 函数 + 两词', query: 'path:D:\\Pictures artbook_vol2 front', direct: ['path:D:\\Pictures', 'artbook_vol2', 'front'] },
-  { label: '引号短语', query: '"Code Nemesis"', direct: ['"Code Nemesis"'] },
+  // 插件把引号短语拆成单个含空格参数（ES 对含空格参数按短语处理）；直跑对照不要带字面引号字符
+  { label: '引号短语', query: '"Code Nemesis"', direct: ['Code Nemesis'] },
   { label: '三词', query: 'artbook_vol2-p214 front official', direct: ['artbook_vol2-p214', 'front', 'official'] },
 ]
 
