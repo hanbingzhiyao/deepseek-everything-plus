@@ -19,7 +19,7 @@
 ## 前置要求
 
 - Windows（Everything 只有 Windows 版，索引的是 NTFS 卷）。
-- DSH `^0.3.0-rc.2`（`<0.4`）：工具契约按当前 DSH 工具文档对齐（调用取消会同时终止 `es.exe`；只读工具声明可并行）。0.4 的破坏性变更尚未适配。
+- DSH `^0.4.0-rc.2`（`<0.5`）：工具契约按当前 DSH 工具文档对齐（调用取消会同时终止 `es.exe`；只读工具声明可并行）。
 - 装好 [Everything](https://www.voidtools.com/downloads/) 并让它后台运行（首次运行会建索引）。
 - 命令行客户端 `es.exe`：包内自带官方 ES 1.1.1.40；若包被裁剪或想用别的版本，插件会自动从 voidtools 下载并按固定 SHA-256 校验，也可以用 `esPath` 指定已有文件。
 
